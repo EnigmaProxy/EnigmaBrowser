@@ -160,10 +160,10 @@ def _linux_version(exe: Path) -> Optional[str]:
 
 
 def _windows_app_paths() -> list[tuple[str, str]]:
-    try:
-        import winreg
-    except ImportError:
+    if sys.platform != "win32":  # also tells type checkers that winreg exists below
         return []
+    import winreg
+
     found = []
     for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
         for exe_name, default_id in _WINDOWS_APP_PATHS:

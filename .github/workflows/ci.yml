@@ -119,6 +119,8 @@ jobs:
       - name: Frontend bundle (embedded by tauri::generate_context!)
         working-directory: apps/desktop
         run: npm ci && npm run build
+      - name: Placeholder for the bundled CLI (tauri.conf.json resource; built only for app bundles)
+        run: mkdir -p binaries/enigmabrowser-cli
       - run: cargo test --locked || cargo test
       - run: cargo clippy -- -D warnings
 
