@@ -52,7 +52,13 @@ jobs:
         run: |
           enigmabrowser install
           echo "ENIGMABROWSER_TEST_EXECUTABLE=$(enigmabrowser browsers path)" >> "$GITHUB_ENV"
-      - run: python -m pytest -v
+      - name: Tests (on Linux under a virtual display, as some open real browser windows)
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a python -m pytest -v
+          else
+            python -m pytest -v
+          fi
       - name: Local diagnostics in a real browser
         run: enigmabrowser doctor
 
