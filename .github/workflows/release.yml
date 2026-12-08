@@ -48,11 +48,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: release-dist, path: dist/, if-no-files-found: error }
 
+  # Desktop Manager bundles are built for every tag as workflow artifacts. They are not
+  # published yet (unsigned), so they do not hold back the PyPI and npm release.
   desktop:
     uses: ./.github/workflows/desktop.yml
 
   publish:
-    needs: [build, desktop]
+    needs: [build]
     runs-on: ubuntu-latest
     environment: release          # protected: requires manual approval
     permissions:

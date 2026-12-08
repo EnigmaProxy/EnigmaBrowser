@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.24"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -8,6 +8,7 @@ dynamic = ["version"]
 description = "EnigmaBrowser by EnigmaProxy: privacy-focused Chromium automation SDK and CLI"
 readme = "README.md"
 license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
 authors = [{ name = "EnigmaProxy" }]
 keywords = ["browser", "automation", "chromium", "playwright", "proxy", "privacy"]
@@ -18,6 +19,11 @@ classifiers = [
   "Operating System :: MacOS",
   "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Internet :: WWW/HTTP :: Browsers",
   "Topic :: Software Development :: Testing",
   "Typing :: Typed",
@@ -49,7 +55,7 @@ path = "src/enigmabrowser/__init__.py"
 packages = ["src/enigmabrowser"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/enigmabrowser", "tests", "README.md"]
+include = ["src/enigmabrowser", "tests", "README.md", "LICENSE", "NOTICE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

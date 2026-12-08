@@ -220,7 +220,7 @@ impersonate trusted devices or facilitate unauthorized access. Report vulnerabil
 | --- | --- |
 | Guides | [Installation](docs/guides/installation.md) · [Python SDK](docs/guides/python-sdk.md) · [Node.js SDK](packages/javascript/README.md) · [Proxies](docs/guides/proxies.md) · [EnigmaProxy](docs/guides/enigmaproxy.md) · [Diagnostics](docs/guides/diagnostics.md) · [Docker](docs/guides/docker.md) · [Troubleshooting](docs/guides/troubleshooting.md) |
 | Reference | [CLI](docs/reference/cli.md) · [Browser flags](docs/reference/browser-flags.md) · [Runtime layout](docs/reference/runtime-layout.md) · [Security and network activity](docs/security.md) |
-| Design | [Architecture](docs/architecture.md) · [Decisions (ADRs)](docs/adr/) · [Desktop Manager](apps/desktop/README.md) · [Engine build](docs/engine/chromium-build.md) |
+| Design | [Architecture](docs/architecture.md) · [Decisions (ADRs)](docs/adr/) · [Desktop Manager](apps/desktop/README.md) · [Engine build](docs/engine/chromium-build.md) · [Releasing](docs/releasing.md) |
 
 ## Repository layout
 
