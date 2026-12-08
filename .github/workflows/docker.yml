@@ -1,0 +1,28 @@
+name: Docker images
+
+on:
+  push:
+    branches: [main]
+    paths: ["docker/**", "packages/**", ".github/workflows/docker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        image: [python, node]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/${{ matrix.image }}/Dockerfile -t enigmabrowser/${{ matrix.image }}:ci .
+      - name: Smoke test with the sandbox enabled
+        run: |
+          if [ "${{ matrix.image }}" = "python" ]; then
+            docker run --rm --security-opt seccomp=docker/seccomp/chromium.json --ipc=host enigmabrowser/python:ci doctor
+          else
+            docker run --rm --security-opt seccomp=docker/seccomp/chromium.json --ipc=host enigmabrowser/node:ci \
+              node -e "import('enigmabrowser').then(async ({launch}) => { const b = await launch(); const p = await b.newPage(); await p.setContent('<title>ok</title>'); console.log(await p.title()); await b.close(); })"
+          fi

@@ -1,0 +1,5 @@
+# Developer configuration: fast incremental builds.
+is_debug = true
+is_component_build = true
+is_official_build = false
+symbol_level = 2

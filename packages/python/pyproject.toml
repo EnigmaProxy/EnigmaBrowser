@@ -1,0 +1,80 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "enigmabrowser"
+dynamic = ["version"]
+description = "EnigmaBrowser by EnigmaProxy: privacy-focused Chromium automation SDK and CLI"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [{ name = "EnigmaProxy" }]
+keywords = ["browser", "automation", "chromium", "playwright", "proxy", "privacy"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Internet :: WWW/HTTP :: Browsers",
+  "Topic :: Software Development :: Testing",
+  "Typing :: Typed",
+]
+dependencies = [
+  "playwright>=1.49,<2",
+  "cryptography>=42",
+  "keyring>=24",
+  "psutil>=5.9",
+  "tzfpy>=2.1,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "mypy>=1.10", "ruff>=0.5", "pip-audit>=2.7", "build>=1.2"]
+
+[project.urls]
+Homepage = "https://enigmaproxy.net/?tracking=enigmabrowser"
+Source = "https://github.com/EnigmaProxy/EnigmaBrowser"
+Issues = "https://github.com/EnigmaProxy/EnigmaBrowser/issues"
+Documentation = "https://github.com/EnigmaProxy/EnigmaBrowser/tree/main/docs"
+
+[project.scripts]
+enigmabrowser = "enigmabrowser.cli:main"
+
+[tool.hatch.version]
+path = "src/enigmabrowser/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/enigmabrowser"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/enigmabrowser", "tests", "README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# Tests that need the public internet run only when asked: pytest -m network
+addopts = "-m 'not network'"
+markers = [
+  "browser: launches a real browser (requires an installed browser)",
+  "network: requires internet access",
+]
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S", "UP"]
+ignore = ["UP006", "UP007", "UP035", "S101", "S603", "S607", "B008", "UP045"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+strict_optional = true
+ignore_missing_imports = true
+warn_unused_ignores = true

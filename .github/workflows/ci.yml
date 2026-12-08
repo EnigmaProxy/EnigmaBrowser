@@ -1,0 +1,132 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shared-specs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/sync_shared.py --check
+
+  python:
+    name: python (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.12"]
+    defaults:
+      run:
+        working-directory: packages/python
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: mypy src
+      - name: Chromium system libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo python -m playwright install-deps chromium
+          # Ubuntu 23.10+ restricts unprivileged user namespaces through AppArmor, which
+          # Chromium's sandbox needs. Allow them on this throwaway runner; the sandbox stays ON.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Install the browser runtime
+        run: |
+          enigmabrowser install
+          echo "ENIGMABROWSER_TEST_EXECUTABLE=$(enigmabrowser browsers path)" >> "$GITHUB_ENV"
+      - run: python -m pytest -v
+      - name: Local diagnostics in a real browser
+        run: enigmabrowser doctor
+
+  javascript:
+    name: javascript (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: packages/javascript
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: packages/javascript/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Chromium system libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo node node_modules/playwright-core/cli.js install-deps chromium
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Install the browser runtime
+        run: |
+          node dist/cli.js install
+          echo "ENIGMABROWSER_TEST_EXECUTABLE=$(node dist/cli.js path)" >> "$GITHUB_ENV"
+      - run: npm test
+      - run: npm pack --dry-run
+
+  desktop-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: apps/desktop/package-lock.json }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Python CLI (for the commands.json contract test)
+        run: |
+          pip install -e packages/python
+          echo "EB_PYTHON=$(which python)" >> "$GITHUB_ENV"
+      - working-directory: apps/desktop
+        run: |
+          npm ci
+          npm run build
+          npm test
+
+  desktop-core:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/desktop/src-tauri
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy }
+      - name: Tauri Linux prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - name: Frontend bundle (embedded by tauri::generate_context!)
+        working-directory: apps/desktop
+        run: npm ci && npm run build
+      - run: cargo test --locked || cargo test
+      - run: cargo clippy -- -D warnings
+
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pytest cryptography
+      - run: python -m pytest engine/build/tests tests -v

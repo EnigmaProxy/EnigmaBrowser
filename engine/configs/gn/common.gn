@@ -1,0 +1,32 @@
+# EnigmaBrowser GN arguments shared by every platform.
+# See docs/engine/chromium-build.md for the rationale of each value.
+
+is_debug = false
+is_component_build = false
+is_official_build = true
+symbol_level = 1
+blink_symbol_level = 0
+v8_symbol_level = 0
+
+# Branding uses the open-source Chromium branding directory, modified by
+# engine/patches/branding. Google Chrome branding is never enabled.
+is_chrome_branded = false
+
+# No Google API keys are compiled in: features that need them (Sync, Safe
+# Browsing lookups via Google, etc.) are unavailable rather than silently
+# contacting Google with someone else's key.
+google_api_key = ""
+google_default_client_id = ""
+google_default_client_secret = ""
+use_official_google_api_keys = false
+
+# Proprietary codecs require separate licensing; disabled by default.
+proprietary_codecs = false
+ffmpeg_branding = "Chromium"
+
+# Reporting/telemetry backends are disabled at build level.
+enable_reporting = false
+
+# Keep Chromium's security features: sandbox, site isolation, CFI where the
+# toolchain supports it, and certificate verification are all left at defaults.
+treat_warnings_as_errors = false

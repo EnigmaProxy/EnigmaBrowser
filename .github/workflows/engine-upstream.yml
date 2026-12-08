@@ -1,0 +1,36 @@
+name: Engine upstream watch
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - id: upstream
+        run: |
+          set +e
+          python engine/build/eb_engine.py upstream --check > upstream.txt 2>&1
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat upstream.txt
+      - name: Open a reminder issue when Chromium stable moved ahead of the pin
+        if: steps.upstream.outputs.status == '3'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Chromium stable moved ahead of the engine pin"
+          if ! gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
+            gh issue create --title "$title" --label engine \
+              --body "$(printf 'Output of `eb_engine.py upstream --check`:\n\n```\n%s\n```\n\nUpdate with `python engine/build/eb_engine.py pin <version>`, then sync, check-patches and rebuild. Security fixes in Chromium stable should be shipped promptly.' "$(cat upstream.txt)")"
+          fi
+      - if: steps.upstream.outputs.status != '0' && steps.upstream.outputs.status != '3'
+        run: exit 1

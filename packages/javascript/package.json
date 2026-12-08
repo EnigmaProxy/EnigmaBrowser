@@ -1,0 +1,89 @@
+{
+  "name": "enigmabrowser",
+  "version": "0.1.0",
+  "description": "EnigmaBrowser by EnigmaProxy: privacy-focused Chromium automation SDK for Node.js (Playwright and Puppeteer)",
+  "license": "Apache-2.0",
+  "author": "EnigmaProxy",
+  "homepage": "https://enigmaproxy.net/?tracking=enigmabrowser",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EnigmaProxy/EnigmaBrowser.git",
+    "directory": "packages/javascript"
+  },
+  "bugs": {
+    "url": "https://github.com/EnigmaProxy/EnigmaBrowser/issues"
+  },
+  "keywords": [
+    "browser",
+    "automation",
+    "chromium",
+    "playwright",
+    "puppeteer",
+    "proxy",
+    "privacy"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./puppeteer": {
+      "import": {
+        "types": "./dist/puppeteer.d.ts",
+        "default": "./dist/puppeteer.js"
+      },
+      "require": {
+        "types": "./dist/puppeteer.d.cts",
+        "default": "./dist/puppeteer.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "enigmabrowser-js": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "audit": "npm audit --omit=dev"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.2",
+    "yauzl": "^3.4.0"
+  },
+  "peerDependencies": {
+    "puppeteer-core": ">=22"
+  },
+  "peerDependenciesMeta": {
+    "puppeteer-core": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/yauzl": "^2.10.3",
+    "puppeteer-core": "^26.0.0",
+    "tsup": "^9.0.0",
+    "typescript": "^5.7.2",
+    "vitest": "^5.1.2"
+  }
+}

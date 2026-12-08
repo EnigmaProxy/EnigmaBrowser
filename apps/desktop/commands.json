@@ -1,0 +1,1239 @@
+{
+  "schema": 1,
+  "notes": "The ONLY operations the Desktop Manager UI can request. Each maps typed, validated parameters to a fixed `enigmabrowser` CLI argv. Shared by the Rust backend (src-tauri) and the development bridge (dev/bridge.mjs). String parameters may never start with '-' (prevents option injection). Secrets and text documents travel on stdin, never in argv. mode=process runs slow commands in their own CLI process so they do not block the shared rpc sidecar.",
+  "commands": {
+    "version": {
+      "argv": [
+        "version",
+        "--json"
+      ],
+      "output": "json"
+    },
+    "profiles.list": {
+      "argv": [
+        "profiles",
+        "list",
+        "--json"
+      ],
+      "output": "json"
+    },
+    "profiles.status": {
+      "argv": [
+        "profiles",
+        "status",
+        "--json"
+      ],
+      "output": "json"
+    },
+    "profiles.show": {
+      "argv": [
+        "profiles",
+        "show",
+        {
+          "param": "name"
+        }
+      ],
+      "params": {
+        "name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        }
+      },
+      "output": "json"
+    },
+    "profiles.create": {
+      "argv": [
+        "profiles",
+        "create",
+        {
+          "param": "name"
+        },
+        "--json",
+        {
+          "flag": "--folder",
+          "param": "folder"
+        },
+        {
+          "repeat": "--tag",
+          "param": "tags"
+        },
+        {
+          "flag": "--notes",
+          "param": "notes"
+        },
+        {
+          "flag": "--proxy",
+          "param": "proxy"
+        },
+        {
+          "flag": "--locale",
+          "param": "locale"
+        },
+        {
+          "flag": "--timezone",
+          "param": "timezone"
+        },
+        {
+          "flag": "--viewport",
+          "param": "viewport"
+        },
+        {
+          "flag": "--webrtc-policy",
+          "param": "webrtc_policy"
+        },
+        {
+          "repeat": "--permission",
+          "param": "permissions"
+        },
+        {
+          "switch": {
+            "true": "--headless",
+            "false": "--headed"
+          },
+          "param": "headless"
+        },
+        {
+          "flag": "--start-url",
+          "param": "start_url"
+        },
+        {
+          "flag": "--third-party-cookies",
+          "param": "third_party_cookies"
+        },
+        {
+          "flag": "--match-proxy-location",
+          "param": "match_proxy_location"
+        },
+        {
+          "flag": "--browser",
+          "param": "browser"
+        }
+      ],
+      "params": {
+        "name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        },
+        "folder": {
+          "type": "string",
+          "max": 128
+        },
+        "tags": {
+          "type": "string[]",
+          "max": 32
+        },
+        "notes": {
+          "type": "string",
+          "max": 2000
+        },
+        "proxy": {
+          "type": "string",
+          "max": 64
+        },
+        "locale": {
+          "type": "string",
+          "max": 35
+        },
+        "timezone": {
+          "type": "string",
+          "max": 64
+        },
+        "viewport": {
+          "type": "string",
+          "pattern": "^[0-9]{3,5}x[0-9]{3,5}$"
+        },
+        "webrtc_policy": {
+          "type": "enum",
+          "values": [
+            "auto",
+            "default",
+            "default_public_and_private_interfaces",
+            "default_public_interface_only",
+            "disable_non_proxied_udp"
+          ]
+        },
+        "permissions": {
+          "type": "string[]",
+          "max": 32
+        },
+        "headless": {
+          "type": "bool"
+        },
+        "start_url": {
+          "type": "string",
+          "max": 2048,
+          "pattern": "^https?://"
+        },
+        "third_party_cookies": {
+          "type": "enum",
+          "values": [
+            "block",
+            "allow"
+          ]
+        },
+        "match_proxy_location": {
+          "type": "enum",
+          "values": [
+            "on",
+            "off"
+          ]
+        },
+        "browser": {
+          "type": "string",
+          "max": 32,
+          "pattern": "^([a-z][a-z0-9-]{0,31})?$"
+        }
+      },
+      "output": "json"
+    },
+    "profiles.update": {
+      "argv": [
+        "profiles",
+        "update",
+        {
+          "param": "name"
+        },
+        "--json",
+        {
+          "flag": "--name",
+          "param": "new_name"
+        },
+        {
+          "flag": "--folder",
+          "param": "folder"
+        },
+        {
+          "repeat": "--tag",
+          "param": "tags"
+        },
+        {
+          "bool": "--no-tags",
+          "param": "clear_tags"
+        },
+        {
+          "bool": "--no-permissions",
+          "param": "clear_permissions"
+        },
+        {
+          "flag": "--notes",
+          "param": "notes"
+        },
+        {
+          "flag": "--proxy",
+          "param": "proxy"
+        },
+        {
+          "flag": "--locale",
+          "param": "locale"
+        },
+        {
+          "flag": "--timezone",
+          "param": "timezone"
+        },
+        {
+          "flag": "--viewport",
+          "param": "viewport"
+        },
+        {
+          "flag": "--webrtc-policy",
+          "param": "webrtc_policy"
+        },
+        {
+          "repeat": "--permission",
+          "param": "permissions"
+        },
+        {
+          "switch": {
+            "true": "--headless",
+            "false": "--headed"
+          },
+          "param": "headless"
+        },
+        {
+          "flag": "--start-url",
+          "param": "start_url"
+        },
+        {
+          "flag": "--third-party-cookies",
+          "param": "third_party_cookies"
+        },
+        {
+          "flag": "--match-proxy-location",
+          "param": "match_proxy_location"
+        },
+        {
+          "flag": "--browser",
+          "param": "browser"
+        }
+      ],
+      "params": {
+        "name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        },
+        "new_name": {
+          "type": "string",
+          "max": 64
+        },
+        "folder": {
+          "type": "string",
+          "max": 128,
+          "allow_empty": true
+        },
+        "tags": {
+          "type": "string[]",
+          "max": 32
+        },
+        "clear_tags": {
+          "type": "bool"
+        },
+        "clear_permissions": {
+          "type": "bool"
+        },
+        "notes": {
+          "type": "string",
+          "max": 2000,
+          "allow_empty": true
+        },
+        "proxy": {
+          "type": "string",
+          "max": 64,
+          "allow_empty": true
+        },
+        "locale": {
+          "type": "string",
+          "max": 35,
+          "allow_empty": true
+        },
+        "timezone": {
+          "type": "string",
+          "max": 64,
+          "allow_empty": true
+        },
+        "viewport": {
+          "type": "string",
+          "pattern": "^([0-9]{3,5}x[0-9]{3,5})?$",
+          "allow_empty": true
+        },
+        "webrtc_policy": {
+          "type": "enum",
+          "values": [
+            "auto",
+            "default",
+            "default_public_and_private_interfaces",
+            "default_public_interface_only",
+            "disable_non_proxied_udp"
+          ]
+        },
+        "permissions": {
+          "type": "string[]",
+          "max": 32
+        },
+        "headless": {
+          "type": "bool"
+        },
+        "start_url": {
+          "type": "string",
+          "max": 2048,
+          "pattern": "^(https?://.*)?$",
+          "allow_empty": true
+        },
+        "third_party_cookies": {
+          "type": "enum",
+          "values": [
+            "block",
+            "allow"
+          ]
+        },
+        "match_proxy_location": {
+          "type": "enum",
+          "values": [
+            "on",
+            "off"
+          ]
+        },
+        "browser": {
+          "type": "string",
+          "max": 32,
+          "pattern": "^([a-z][a-z0-9-]{0,31})?$",
+          "allow_empty": true
+        }
+      },
+      "output": "json"
+    },
+    "profiles.duplicate": {
+      "argv": [
+        "profiles",
+        "duplicate",
+        {
+          "param": "name"
+        },
+        {
+          "param": "new_name"
+        },
+        {
+          "bool": "--copy-data",
+          "param": "copy_data"
+        }
+      ],
+      "params": {
+        "name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        },
+        "new_name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        },
+        "copy_data": {
+          "type": "bool"
+        }
+      },
+      "output": "text"
+    },
+    "profiles.delete": {
+      "argv": [
+        "profiles",
+        "delete",
+        {
+          "param": "name"
+        },
+        "--yes",
+        {
+          "bool": "--keep-data",
+          "param": "keep_data"
+        }
+      ],
+      "params": {
+        "name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        },
+        "keep_data": {
+          "type": "bool"
+        }
+      },
+      "output": "text"
+    },
+    "profiles.export": {
+      "argv": [
+        "profiles",
+        "export",
+        {
+          "param": "name"
+        },
+        "-o",
+        {
+          "param": "path"
+        }
+      ],
+      "params": {
+        "name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        },
+        "path": {
+          "type": "path",
+          "required": true
+        }
+      },
+      "output": "text"
+    },
+    "profiles.export_json": {
+      "argv": [
+        "profiles",
+        "export",
+        {
+          "param": "name"
+        }
+      ],
+      "params": {
+        "name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        }
+      },
+      "output": "json"
+    },
+    "profiles.import_json": {
+      "argv": [
+        "profiles",
+        "import",
+        "-",
+        {
+          "flag": "--name",
+          "param": "name"
+        }
+      ],
+      "params": {
+        "document": {
+          "type": "text",
+          "max": 262144,
+          "required": true
+        },
+        "name": {
+          "type": "string",
+          "max": 64
+        }
+      },
+      "stdin": "document",
+      "output": "text"
+    },
+    "profiles.import": {
+      "argv": [
+        "profiles",
+        "import",
+        {
+          "param": "path"
+        },
+        {
+          "flag": "--name",
+          "param": "name"
+        }
+      ],
+      "params": {
+        "path": {
+          "type": "path",
+          "required": true
+        },
+        "name": {
+          "type": "string",
+          "max": 64
+        }
+      },
+      "output": "text"
+    },
+    "profiles.stop": {
+      "argv": [
+        "profiles",
+        "stop",
+        {
+          "param": "name"
+        },
+        "--json"
+      ],
+      "params": {
+        "name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        }
+      },
+      "output": "json",
+      "mode": "process"
+    },
+    "proxies.list": {
+      "argv": [
+        "proxy",
+        "list",
+        "--json"
+      ],
+      "output": "json"
+    },
+    "proxies.add": {
+      "argv": [
+        "proxy",
+        "add",
+        {
+          "param": "name"
+        },
+        {
+          "param": "url"
+        },
+        {
+          "bool": "--ask-password",
+          "param": "has_password"
+        },
+        {
+          "bool": "--password-stdin",
+          "param": "has_password"
+        }
+      ],
+      "params": {
+        "name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        },
+        "url": {
+          "type": "string",
+          "max": 1024,
+          "required": true
+        },
+        "has_password": {
+          "type": "bool"
+        },
+        "password": {
+          "type": "secret"
+        }
+      },
+      "stdin": "password",
+      "output": "text"
+    },
+    "proxies.import": {
+      "argv": [
+        "proxy",
+        "import",
+        "--prefix",
+        {
+          "param": "prefix"
+        },
+        "--stdin",
+        {
+          "flag": "--provider",
+          "param": "provider"
+        },
+        {
+          "flag": "--package",
+          "param": "package"
+        },
+        {
+          "flag": "--product",
+          "param": "product"
+        },
+        {
+          "flag": "--country",
+          "param": "country"
+        },
+        {
+          "bool": "--session",
+          "param": "session"
+        },
+        {
+          "bool": "--profiles",
+          "param": "profiles"
+        },
+        {
+          "flag": "--folder",
+          "param": "folder"
+        },
+        {
+          "bool": "--match-proxy-location",
+          "param": "match_proxy_location"
+        },
+        "--json"
+      ],
+      "params": {
+        "prefix": {
+          "type": "string",
+          "max": 60,
+          "required": true
+        },
+        "lines": {
+          "type": "text",
+          "max": 200000,
+          "required": true
+        },
+        "provider": {
+          "type": "enum",
+          "values": [
+            "enigmaproxy"
+          ]
+        },
+        "package": {
+          "type": "string",
+          "max": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "product": {
+          "type": "string",
+          "max": 64,
+          "pattern": "^[A-Za-z0-9_]+$"
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2}$"
+        },
+        "session": {
+          "type": "bool"
+        },
+        "profiles": {
+          "type": "bool"
+        },
+        "folder": {
+          "type": "string",
+          "max": 128
+        },
+        "match_proxy_location": {
+          "type": "bool"
+        }
+      },
+      "stdin": "lines",
+      "output": "json"
+    },
+    "proxies.remove": {
+      "argv": [
+        "proxy",
+        "remove",
+        {
+          "param": "name"
+        }
+      ],
+      "params": {
+        "name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        }
+      },
+      "output": "text"
+    },
+    "proxies.test": {
+      "argv": [
+        "proxy",
+        "test",
+        "--saved",
+        {
+          "param": "name"
+        },
+        "--json",
+        {
+          "bool": "--no-external",
+          "param": "no_external"
+        }
+      ],
+      "params": {
+        "name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        },
+        "no_external": {
+          "type": "bool"
+        }
+      },
+      "output": "json",
+      "allow_nonzero": [
+        10
+      ],
+      "mode": "process"
+    },
+    "proxies.locate": {
+      "argv": [
+        "proxy",
+        "locate",
+        "--saved",
+        {
+          "param": "name"
+        },
+        "--json"
+      ],
+      "params": {
+        "name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        }
+      },
+      "output": "json"
+    },
+    "enigmaproxy.capabilities": {
+      "argv": [
+        "enigmaproxy",
+        "capabilities"
+      ],
+      "output": "json"
+    },
+    "enigmaproxy.packages": {
+      "argv": [
+        "enigmaproxy",
+        "packages",
+        {
+          "bool": "--details",
+          "param": "details"
+        },
+        "--json"
+      ],
+      "params": {
+        "details": {
+          "type": "bool"
+        }
+      },
+      "output": "json"
+    },
+    "enigmaproxy.package": {
+      "argv": [
+        "enigmaproxy",
+        "package",
+        {
+          "param": "id"
+        },
+        "--json"
+      ],
+      "params": {
+        "id": {
+          "type": "string",
+          "max": 128,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "required": true
+        }
+      },
+      "output": "json"
+    },
+    "enigmaproxy.package_proxies": {
+      "argv": [
+        "enigmaproxy",
+        "proxies",
+        "--package",
+        {
+          "param": "id"
+        },
+        "--protocol",
+        {
+          "param": "protocol"
+        },
+        {
+          "bool": "--show-passwords",
+          "param": "show_passwords"
+        },
+        "--json"
+      ],
+      "params": {
+        "id": {
+          "type": "string",
+          "max": 128,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "required": true
+        },
+        "protocol": {
+          "type": "enum",
+          "values": [
+            "http",
+            "socks5"
+          ],
+          "required": true
+        },
+        "show_passwords": {
+          "type": "bool"
+        }
+      },
+      "output": "json"
+    },
+    "enigmaproxy.locations": {
+      "argv": [
+        "enigmaproxy",
+        "locations",
+        {
+          "param": "kind"
+        },
+        "--product",
+        {
+          "param": "product"
+        },
+        {
+          "flag": "--country",
+          "param": "country"
+        },
+        {
+          "flag": "--state",
+          "param": "state"
+        },
+        "--json"
+      ],
+      "params": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "countries",
+            "states",
+            "cities"
+          ],
+          "required": true
+        },
+        "product": {
+          "type": "enum",
+          "values": [
+            "residential",
+            "budget_residential"
+          ],
+          "required": true
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2}$"
+        },
+        "state": {
+          "type": "string",
+          "max": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+(),/-]{0,63}$"
+        }
+      },
+      "output": "json"
+    },
+    "enigmaproxy.generate": {
+      "argv": [
+        "enigmaproxy",
+        "generate",
+        "--package",
+        {
+          "param": "id"
+        },
+        "--protocol",
+        {
+          "param": "protocol"
+        },
+        "--format",
+        {
+          "param": "format"
+        },
+        "--qty",
+        {
+          "param": "qty"
+        },
+        {
+          "flag": "--country",
+          "param": "country"
+        },
+        {
+          "flag": "--state",
+          "param": "state"
+        },
+        {
+          "flag": "--city",
+          "param": "city"
+        },
+        {
+          "bool": "--no-location-check",
+          "param": "no_location_check"
+        },
+        {
+          "bool": "--session",
+          "param": "session"
+        },
+        {
+          "flag": "--session-time",
+          "param": "session_time"
+        },
+        {
+          "bool": "--fast-mode",
+          "param": "fast_mode"
+        },
+        {
+          "flag": "--save",
+          "param": "save_as"
+        },
+        {
+          "bool": "--show-passwords",
+          "param": "show_passwords"
+        },
+        "--json"
+      ],
+      "params": {
+        "id": {
+          "type": "string",
+          "max": 128,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "required": true
+        },
+        "protocol": {
+          "type": "enum",
+          "values": [
+            "http",
+            "socks5"
+          ],
+          "required": true
+        },
+        "format": {
+          "type": "enum",
+          "values": [
+            "host:port:username:password",
+            "username:password@host:port",
+            "host:port@username:password",
+            "username:password:host:port",
+            "host:port:username:password:type"
+          ],
+          "required": true
+        },
+        "qty": {
+          "type": "int",
+          "min": 1,
+          "max": 100,
+          "required": true
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2}$"
+        },
+        "state": {
+          "type": "string",
+          "max": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+(),/-]{0,63}$"
+        },
+        "city": {
+          "type": "string",
+          "max": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+(),/-]{0,63}$"
+        },
+        "session": {
+          "type": "bool"
+        },
+        "session_time": {
+          "type": "int",
+          "min": 1,
+          "max": 1440
+        },
+        "fast_mode": {
+          "type": "bool"
+        },
+        "save_as": {
+          "type": "string",
+          "max": 60
+        },
+        "show_passwords": {
+          "type": "bool"
+        },
+        "no_location_check": {
+          "type": "bool"
+        }
+      },
+      "output": "json"
+    },
+    "enigmaproxy.set_api_key": {
+      "argv": [
+        "config",
+        "set-secret",
+        "provider:enigmaproxy:api_key",
+        "--stdin"
+      ],
+      "params": {
+        "api_key": {
+          "type": "secret",
+          "required": true
+        }
+      },
+      "stdin": "api_key",
+      "output": "text"
+    },
+    "enigmaproxy.has_api_key": {
+      "argv": [
+        "config",
+        "has-secret",
+        "provider:enigmaproxy:api_key"
+      ],
+      "output": "text"
+    },
+    "enigmaproxy.delete_api_key": {
+      "argv": [
+        "config",
+        "delete-secret",
+        "provider:enigmaproxy:api_key"
+      ],
+      "output": "text"
+    },
+    "activity.list": {
+      "argv": [
+        "activity",
+        "--json",
+        "--limit",
+        {
+          "param": "limit"
+        }
+      ],
+      "params": {
+        "limit": {
+          "type": "int",
+          "min": 1,
+          "max": 1000,
+          "required": true
+        }
+      },
+      "output": "json"
+    },
+    "config.list": {
+      "argv": [
+        "config",
+        "list"
+      ],
+      "output": "json"
+    },
+    "config.set": {
+      "argv": [
+        "config",
+        "set",
+        {
+          "param": "key"
+        },
+        {
+          "param": "value"
+        }
+      ],
+      "params": {
+        "key": {
+          "type": "enum",
+          "values": [
+            "auto_install",
+            "channel",
+            "log_level",
+            "diagnostics.stun_servers",
+            "diagnostics.ip_endpoints",
+            "diagnostics.ipv4_probe",
+            "diagnostics.ipv6_probe"
+          ],
+          "required": true
+        },
+        "value": {
+          "type": "string",
+          "max": 2048,
+          "required": true,
+          "allow_empty": true
+        }
+      },
+      "output": "text"
+    },
+    "browsers.list": {
+      "argv": [
+        "browsers",
+        "list",
+        "--json"
+      ],
+      "output": "json"
+    },
+    "browsers.system": {
+      "argv": [
+        "browsers",
+        "system",
+        "--json"
+      ],
+      "output": "json"
+    },
+    "browsers.update": {
+      "argv": [
+        "update",
+        "--json"
+      ],
+      "output": "json",
+      "mode": "process"
+    },
+    "browsers.use": {
+      "argv": [
+        "browsers",
+        "use",
+        {
+          "param": "version"
+        }
+      ],
+      "params": {
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9][A-Za-z0-9.\\-]*$",
+          "required": true
+        }
+      },
+      "output": "text"
+    },
+    "browsers.use_system": {
+      "argv": [
+        "browsers",
+        "use",
+        "--system",
+        {
+          "param": "id"
+        }
+      ],
+      "params": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$",
+          "required": true
+        }
+      },
+      "output": "text"
+    },
+    "browsers.uninstall": {
+      "argv": [
+        "browsers",
+        "uninstall",
+        {
+          "param": "version"
+        }
+      ],
+      "params": {
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9][A-Za-z0-9.\\-]*$",
+          "required": true
+        }
+      },
+      "output": "text"
+    },
+    "doctor": {
+      "argv": [
+        "doctor",
+        "--json",
+        {
+          "bool": "--external",
+          "param": "external"
+        },
+        {
+          "flag": "--saved-proxy",
+          "param": "proxy"
+        }
+      ],
+      "params": {
+        "external": {
+          "type": "bool"
+        },
+        "proxy": {
+          "type": "string",
+          "max": 64
+        }
+      },
+      "output": "json",
+      "allow_nonzero": [
+        10
+      ],
+      "mode": "process"
+    },
+    "cleanup": {
+      "argv": [
+        "cleanup",
+        "--json"
+      ],
+      "output": "json"
+    }
+  },
+  "spawn": {
+    "profiles.launch": {
+      "argv": [
+        "profiles",
+        "launch",
+        {
+          "param": "name"
+        },
+        {
+          "flag": "--cdp-port",
+          "param": "cdp_port"
+        },
+        {
+          "flag": "--url",
+          "param": "url"
+        }
+      ],
+      "params": {
+        "name": {
+          "type": "string",
+          "max": 64,
+          "required": true
+        },
+        "cdp_port": {
+          "type": "int",
+          "min": 1024,
+          "max": 65535
+        },
+        "url": {
+          "type": "string",
+          "max": 2048,
+          "pattern": "^https?://"
+        }
+      }
+    }
+  }
+}

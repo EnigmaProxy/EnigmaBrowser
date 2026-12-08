@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an improvement to EnigmaBrowser.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The task or problem, in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        EnigmaBrowser does not accept features designed to defeat third-party security challenges, impersonate trusted
+        devices or facilitate unauthorized access (see SECURITY.md).

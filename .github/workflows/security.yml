@@ -1,0 +1,71 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"   # weekly, Monday 04:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  python-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Audit the runtime dependency set only (clean environment)
+        run: |
+          python -m venv rt
+          rt/bin/pip install ./packages/python
+          rt/bin/pip freeze --exclude enigmabrowser > runtime-requirements.txt
+          pipx run pip-audit -r runtime-requirements.txt --no-deps --disable-pip --progress-spinner off
+
+  npm-audit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [packages/javascript, apps/desktop]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - working-directory: ${{ matrix.project }}
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=moderate
+
+  cargo-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo install cargo-audit --locked
+      - working-directory: apps/desktop/src-tauri
+        run: |
+          cargo generate-lockfile
+          cargo audit
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      matrix:
+        language: [python, javascript-typescript]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with: { languages: "${{ matrix.language }}" }
+      - uses: github/codeql-action/analyze@v3

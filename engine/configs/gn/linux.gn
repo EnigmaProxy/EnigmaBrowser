@@ -1,0 +1,3 @@
+# Linux-specific GN arguments.
+target_os = "linux"
+use_sysroot = true

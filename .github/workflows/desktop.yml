@@ -1,0 +1,54 @@
+name: Desktop Manager build
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/desktop/**", "packages/python/**", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-22.04]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: apps/desktop/package-lock.json }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Tauri Linux prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - name: Build the CLI sidecar (PyInstaller one-folder)
+        run: |
+          pip install ./packages/python "pyinstaller>=6"
+          python apps/desktop/scripts/build_sidecar.py --check
+      - name: Build the app
+        working-directory: apps/desktop
+        run: |
+          npm ci
+          npm run tauri build
+      - name: Rust dependency licenses
+        working-directory: apps/desktop/src-tauri
+        run: cargo tree --edges normal --prefix none --format "{p} {l}" | sort -u > ../../../cargo-licenses.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            apps/desktop/src-tauri/target/release/bundle/**
+            cargo-licenses.txt
+          if-no-files-found: error

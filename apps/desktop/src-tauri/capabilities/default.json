@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions of the main window: the two whitelisted backend commands, a save dialog for profile export, and opening allow-listed links in the system browser.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "allow-run-command",
+    "allow-spawn-command",
+    "dialog:allow-save",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://enigmaproxy.net/*" }, { "url": "https://github.com/*" }]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EnigmaBrowser diagnostics probe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem; color: #111; }
+  code { background: #f2f2f2; padding: 0 .25rem; border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>EnigmaBrowser diagnostics probe</h1>
+<p>This page is served from a loopback-only test server started by <code>enigmabrowser doctor</code>.
+It exposes helper functions that the diagnostics runner calls; it sends nothing anywhere.</p>
+<script>
+  // Gather ICE candidates. STUN servers are only contacted when explicitly passed.
+  window.enigmaGatherCandidates = async function (stunServers, timeoutMs) {
+    const config = { iceServers: (stunServers || []).map(function (u) { return { urls: u }; }) };
+    const pc = new RTCPeerConnection(config);
+    const candidates = [];
+    pc.createDataChannel("enigma-probe");
+    const done = new Promise(function (resolve) {
+      pc.onicecandidate = function (event) {
+        if (event.candidate && event.candidate.candidate) {
+          candidates.push(event.candidate.candidate);
+        } else if (!event.candidate) {
+          resolve();
+        }
+      };
+      setTimeout(resolve, timeoutMs || 4000);
+    });
+    await pc.setLocalDescription(await pc.createOffer());
+    await done;
+    pc.close();
+    return candidates;
+  };
+
+  window.enigmaPermissionStates = async function (names) {
+    const result = {};
+    for (const name of names) {
+      try {
+        const status = await navigator.permissions.query({ name: name });
+        result[name] = status.state;
+      } catch (e) {
+        result[name] = "unsupported";
+      }
+    }
+    return result;
+  };
+
+  window.enigmaStorage = {
+    set: function (key, value) { localStorage.setItem(key, value); sessionStorage.setItem(key, value); return true; },
+    get: function (key) { return { local: localStorage.getItem(key), session: sessionStorage.getItem(key) }; }
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+# Local development data (browsers, profiles, SQLite DB) — never commit
+.devhome/
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+packages/python/build/
+packages/python/dist/
+
+# Node
+node_modules/
+packages/javascript/dist/
+apps/desktop/dist/
+*.tgz
+
+# Tauri / Rust
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/binaries/
+apps/desktop/dev/.bridge-token
+
+# Chromium checkout and build output (tens of GB) — see docs/engine/chromium-build.md
+engine/chromium/*
+!engine/chromium/README.md
+engine/out/
+engine/dist/
+
+# Release material
+*.pem
+*.key
+release-signing*
+benchmarks/results/*.local.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Vite cache created when a Vite command runs from the repository root
+.vite/

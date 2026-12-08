@@ -1,0 +1,53 @@
+name: Bug report
+description: Something in EnigmaBrowser does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please **do not** include proxy passwords, API keys or other secrets.
+        Security problems go through private reporting instead (see SECURITY.md).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Desktop Manager
+        - CLI
+        - Python SDK
+        - Node.js SDK
+        - EnigmaProxy integration
+        - Diagnostics
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Paste the output of `enigmabrowser version`, and your operating system.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output or logs
+      description: Remove passwords, keys and usernames before pasting.
+      render: text

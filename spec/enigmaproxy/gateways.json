@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "provider": "enigmaproxy",
+  "source": "https://enigmaproxy.net/llms-full.txt",
+  "retrieved": "2026-12-04",
+  "notes": "Gateway hosts, ports and username targeting syntax exactly as published by EnigmaProxy. Values not published (state/city support for some products, protocol availability) are intentionally absent. Update this file only from official documentation.",
+  "api": {
+    "base_url": "https://enigmaproxy.net",
+    "auth": "bearer",
+    "sources": [
+      "https://enigmaproxy.net/llms-full.txt",
+      "https://github.com/EnigmaProxy/enigmaproxy-customer-api"
+    ],
+    "documented_endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/customer/packages"
+      },
+      {
+        "method": "GET",
+        "path": "/api/customer/packages/{packageId}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/customer/proxy"
+      },
+      {
+        "method": "GET",
+        "path": "/api/customer/{product}/countries"
+      },
+      {
+        "method": "GET",
+        "path": "/api/customer/{product}/states",
+        "query": [
+          "country_code"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/customer/{product}/cities",
+        "query": [
+          "country_code",
+          "state"
+        ]
+      }
+    ],
+    "generate": {
+      "notes": "Request fields from the official client (enigmaproxy-customer-api). The protocol, format and qty limits are the API's own validation rules, read from its 400 responses on 2026-12-05. lifetime must be a string; its effect is not documented.",
+      "fields": [
+        "packageId",
+        "protocol",
+        "format",
+        "qty",
+        "session",
+        "sessionTime",
+        "country",
+        "state",
+        "city",
+        "lifetime",
+        "fastMode",
+        "http3"
+      ],
+      "protocols": [
+        "http",
+        "socks5"
+      ],
+      "formats": [
+        "host:port:username:password",
+        "username:password@host:port",
+        "host:port@username:password",
+        "username:password:host:port",
+        "host:port:username:password:type"
+      ],
+      "default_format": "host:port:username:password",
+      "qty": {
+        "min": 1,
+        "max": 100
+      }
+    },
+    "undocumented_capabilities": [
+      "balance",
+      "orders"
+    ],
+    "locations": {
+      "notes": "Endpoint paths from EnigmaProxy's Customer API reference (dashboard; supplied by the account owner on 2026-12-05). Parameters, response shape and product rules were read from the live API on 2026-12-05: each endpoint returns a list of {code, name}; `code` is the value to send as country/state/city when generating. states/cities require `country_code` (two letters; a longer value made the server fail with HTTP 502). cities accepts `state` to narrow the list. Other package products cannot choose locations: live packages of product `residential` and `premium_residential` ignored country/state/city.",
+      "products": [
+        "residential",
+        "budget_residential"
+      ],
+      "package_products": {
+        "residential_new": "residential",
+        "budget_residential": "budget_residential"
+      },
+      "targeting": {
+        "residential": {
+          "country": true,
+          "state": true,
+          "city": true
+        },
+        "budget_residential": {
+          "country": true,
+          "state": false,
+          "city": true
+        }
+      },
+      "code_pattern": "^[A-Za-z0-9][A-Za-z0-9_.+(),/\\-]{0,63}$"
+    },
+    "assigned_ips": {
+      "notes": "Read from the live API on 2026-12-06. ISP packages are static IPs: package details list them in proxyList as host:port:username:password (the HTTP port), and connection.port_socks is the SOCKS5 port on the same IPs (both checked: the exit IP is the proxy IP). connection.hostname is not where they are reached. There is no rotation, sticky session or location choice. POST /api/customer/proxy answers ISP packages with resi.enigmaproxy.net gateway lines that are not the package's IPs, so they are never generated. An ISP package whose plan has ended has an empty proxyList and no dates.",
+      "package_products": [
+        "isp"
+      ]
+    }
+  },
+  "products": {
+    "budget_residential": {
+      "label": "Budget Residential",
+      "billing": "bandwidth",
+      "host": "bresi.enigmaproxy.net",
+      "ports": {
+        "http": 1337,
+        "socks5": 1337
+      },
+      "targeting": {
+        "separator": "_",
+        "key_value_separator": "-",
+        "country": {
+          "key": "country",
+          "case": "lower"
+        },
+        "city": {
+          "key": "city",
+          "case": "preserve"
+        },
+        "session": {
+          "key": "session",
+          "charset": "digits",
+          "length": 9
+        }
+      }
+    },
+    "residential": {
+      "label": "Residential",
+      "billing": "bandwidth",
+      "host": "presi.enigmaproxy.net",
+      "ports": {
+        "http": 5000,
+        "socks5": 5000
+      },
+      "targeting": {
+        "separator": "-",
+        "key_value_separator": "-",
+        "country": {
+          "key": "country",
+          "case": "upper"
+        },
+        "region": {
+          "key": "region",
+          "case": "lower"
+        },
+        "city": {
+          "key": "city",
+          "case": "lower"
+        },
+        "session": {
+          "key": "sid",
+          "charset": "alnum",
+          "length": 12
+        },
+        "session_ttl": {
+          "key": "ttl",
+          "suffix": "m",
+          "max_minutes": 240
+        }
+      }
+    },
+    "unlimited_isp": {
+      "label": "Unlimited ISP",
+      "billing": "time",
+      "host": "uisp.enigmaproxy.net",
+      "ports": {
+        "http": 30,
+        "socks5": 31
+      },
+      "targeting": {
+        "separator": "-",
+        "key_value_separator": "-",
+        "session": {
+          "key": "session",
+          "charset": "alnum",
+          "length": 8
+        },
+        "session_ttl": {
+          "key": "time",
+          "suffix": "",
+          "max_minutes": null
+        }
+      }
+    },
+    "datacenter": {
+      "label": "Datacenter",
+      "billing": "time",
+      "host": "dc.enigmaproxy.net",
+      "ports": {
+        "http": 777,
+        "socks5": 666
+      },
+      "targeting": {
+        "separator": "-",
+        "key_value_separator": "-",
+        "session": {
+          "key": "session",
+          "charset": "alnum",
+          "length": 8
+        },
+        "session_ttl": {
+          "key": "time",
+          "suffix": "",
+          "max_minutes": null
+        }
+      }
+    },
+    "static_isp": {
+      "label": "Static ISP",
+      "billing": "per_ip",
+      "host": null,
+      "ports": {},
+      "assigned": true,
+      "targeting": null
+    },
+    "ipv6": {
+      "label": "IPv6",
+      "billing": "time",
+      "host": "ipv6.enigmaproxy.net",
+      "ports": {
+        "http": 30
+      },
+      "assigned": true,
+      "targeting": null
+    }
+  }
+}

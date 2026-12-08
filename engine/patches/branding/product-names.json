@@ -1,0 +1,19 @@
+{
+  "description": "Rename the open-source Chromium build to EnigmaBrowser. Only values in the BRANDING key=value file change; every key must already exist upstream or the transform fails (compatibility check).",
+  "operations": [
+    {
+      "type": "set_key_values",
+      "path": "chrome/app/theme/chromium/BRANDING",
+      "values": {
+        "COMPANY_FULLNAME": "EnigmaProxy",
+        "COMPANY_SHORTNAME": "EnigmaProxy",
+        "PRODUCT_FULLNAME": "EnigmaBrowser",
+        "PRODUCT_SHORTNAME": "EnigmaBrowser",
+        "PRODUCT_INSTALLER_FULLNAME": "EnigmaBrowser Installer",
+        "PRODUCT_INSTALLER_SHORTNAME": "EnigmaBrowser Installer",
+        "COPYRIGHT": "Copyright @LASTCHANGE_YEAR@ EnigmaProxy and The Chromium Authors. All rights reserved.",
+        "MAC_BUNDLE_ID": "net.enigmaproxy.EnigmaBrowser"
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "chromium_version": "159.0.8154.59",
+  "pinned_at": "2026-12-04",
+  "source": "https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Windows&num=1",
+  "notes": "Pinned to the latest Windows stable at pin time. Update with `eb_engine.py pin <version>`; CI (engine-upstream.yml) opens a reminder when upstream moves ahead."
+}

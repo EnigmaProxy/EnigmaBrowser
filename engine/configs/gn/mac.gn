@@ -1,0 +1,2 @@
+# macOS-specific GN arguments. Signing/notarization happens after the build.
+target_os = "mac"

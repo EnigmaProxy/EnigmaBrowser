@@ -1,0 +1,10 @@
+{
+  "name": "enigmabrowser-examples",
+  "private": true,
+  "type": "module",
+  "description": "Runnable examples for the enigmabrowser Node.js SDK. `npm install` links the SDK from this repository.",
+  "dependencies": {
+    "enigmabrowser": "file:../../packages/javascript",
+    "puppeteer-core": "^26.0.0"
+  }
+}

@@ -1,0 +1,83 @@
+# Release pipeline. Runs only when a maintainer pushes a version tag; publishing
+# additionally requires approval of the protected `release` environment.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Version consistency
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          py=$(python -c "import re,pathlib;print(re.search(r'__version__ = \"(.+?)\"', pathlib.Path('packages/python/src/enigmabrowser/__init__.py').read_text()).group(1))")
+          js=$(node -p "require('./packages/javascript/package.json').version")
+          echo "tag=$tag python=$py javascript=$js"
+          test "$tag" = "$py" && test "$tag" = "$js"
+      - name: Python sdist + wheel
+        run: |
+          pip install build cyclonedx-bom
+          python -m build packages/python --outdir dist
+          pip install ./packages/python
+          cyclonedx-py environment --output-format JSON --output-file dist/enigmabrowser-python.cdx.json
+      - name: npm package
+        working-directory: packages/javascript
+        run: |
+          npm ci
+          npm run build
+          npm test -- --exclude test/browser.test.ts
+          npm pack --pack-destination ../../dist
+          npx --yes @cyclonedx/cyclonedx-npm --omit dev --output-format JSON --output-file ../../dist/enigmabrowser-node.cdx.json
+      - name: Signed checksums
+        env:
+          EB_RELEASE_SIGNING_KEY: ${{ secrets.EB_RELEASE_SIGNING_KEY }}
+        run: |
+          pip install cryptography
+          python scripts/release/checksums.py sign dist
+      - uses: actions/upload-artifact@v4
+        with: { name: release-dist, path: dist/, if-no-files-found: error }
+
+  desktop:
+    uses: ./.github/workflows/desktop.yml
+
+  publish:
+    needs: [build, desktop]
+    runs-on: ubuntu-latest
+    environment: release          # protected: requires manual approval
+    permissions:
+      contents: write             # GitHub release
+      id-token: write             # PyPI Trusted Publishing and npm provenance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: release-dist, path: dist }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Verify signed checksums before publishing
+        run: |
+          pip install cryptography
+          python scripts/release/checksums.py verify dist --public-key "${{ vars.EB_RELEASE_PUBLIC_KEY }}"
+          mkdir pypi && cp dist/*.whl dist/*.tar.gz pypi/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: pypi
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", registry-url: "https://registry.npmjs.org" }
+      - run: npm publish dist/enigmabrowser-*.tgz --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "EnigmaBrowser $GITHUB_REF_NAME" --generate-notes

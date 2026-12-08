@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "notes": "Applied in order by engine/build/eb_engine.py. Every entry is documented in docs/engine/customizations.md. Keep the list minimal: prefer GN args and initial_preferences over source changes.",
+  "customizations": [
+    {
+      "id": "branding/product-names",
+      "kind": "transform",
+      "file": "branding/product-names.json",
+      "description": "Product, company and bundle names in the open-source Chromium BRANDING file."
+    }
+  ]
+}
