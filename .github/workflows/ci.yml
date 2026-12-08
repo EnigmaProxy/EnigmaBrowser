@@ -43,7 +43,8 @@ jobs:
       - name: Chromium system libraries (Linux)
         if: runner.os == 'Linux'
         run: |
-          sudo python -m playwright install-deps chromium
+          # sudo resets PATH, so name the setup-python interpreter that has Playwright installed.
+          sudo "$(command -v python)" -m playwright install-deps chromium
           # Ubuntu 23.10+ restricts unprivileged user namespaces through AppArmor, which
           # Chromium's sandbox needs. Allow them on this throwaway runner; the sandbox stays ON.
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
