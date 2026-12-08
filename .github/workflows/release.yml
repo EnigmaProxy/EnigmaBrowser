@@ -45,7 +45,7 @@ jobs:
         run: |
           pip install cryptography
           python scripts/release/checksums.py sign dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: release-dist, path: dist/, if-no-files-found: error }
 
   # Desktop Manager bundles are built for every tag as workflow artifacts. They are not

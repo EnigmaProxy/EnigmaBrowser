@@ -45,7 +45,7 @@ jobs:
       - name: Rust dependency licenses
         working-directory: apps/desktop/src-tauri
         run: cargo tree --edges normal --prefix none --format "{p} {l}" | sort -u > ../../../cargo-licenses.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.os }}
           path: |
