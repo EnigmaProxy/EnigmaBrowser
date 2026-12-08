@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy canonical shared specs from ``spec/`` into each package.
+"""Copy canonical shared specs from ``spec/`` (and LICENSE/NOTICE) into each package.
 
 The Python and JavaScript packages must be installable on their own, so they
 ship copies of the shared data files. Run this after editing anything in
@@ -23,6 +23,9 @@ COPIES = {
     ROOT / "spec/store/schema.sql": [
         ROOT / "packages/python/src/enigmabrowser/data/schema.sql",
     ],
+    # Published packages carry the license and attribution notices.
+    ROOT / "LICENSE": [ROOT / "packages/python/LICENSE", ROOT / "packages/javascript/LICENSE"],
+    ROOT / "NOTICE": [ROOT / "packages/python/NOTICE", ROOT / "packages/javascript/NOTICE"],
 }
 
 

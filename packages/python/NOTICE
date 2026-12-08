@@ -1,0 +1,13 @@
+EnigmaBrowser
+Copyright EnigmaProxy and EnigmaBrowser contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+EnigmaBrowser is built on the open-source Chromium project (https://www.chromium.org/),
+which is licensed under the BSD 3-Clause license and includes third-party components under
+their own licenses. EnigmaBrowser is not affiliated with or endorsed by Google LLC.
+
+The EnigmaProxy name and logo (used as the Desktop Manager's logo and app icon) are trademarks of
+EnigmaProxy. The Apache License does not grant permission to use them; see section 6 of the license.
+
+Third-party components used by this repository are listed in THIRD_PARTY_NOTICES.md.

@@ -42,6 +42,7 @@ struct Reply {
 }
 
 fn command(cli: &PathBuf) -> Process {
+    #[cfg_attr(not(windows), allow(unused_mut))] // only changed on Windows
     let mut cmd = Process::new(cli);
     #[cfg(windows)]
     {

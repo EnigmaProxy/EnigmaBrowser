@@ -55,6 +55,7 @@ accounts. Reports asking for such functionality are closed.
 
 * Dependencies are pinned through lockfiles (`package-lock.json`) and minimum versions (`pyproject.toml`). CI runs
   `pip-audit`, `npm audit` and `cargo audit` (see `.github/workflows/security.yml`).
-* Each release publishes a CycloneDX SBOM for the Python package, the Node.js package and the Desktop Manager.
+* Each release publishes a CycloneDX SBOM for the Python package and the Node.js package. Desktop Manager bundles
+  are built for every release tag but not published yet.
 * Release artifacts are listed in a signed manifest with SHA-256 hashes. Python and npm packages are published with
   provenance (Trusted Publishing / `npm publish --provenance`).

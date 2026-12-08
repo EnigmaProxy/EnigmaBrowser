@@ -57,6 +57,8 @@ never touches your real profiles.
 
 Tests that need the public internet are marked `network` (Python) and are deselected by default.
 
+Publishing to PyPI and npm is described in [docs/releasing.md](docs/releasing.md).
+
 ## Pull requests
 
 * Keep changes focused, and include tests for behaviour changes.
