@@ -57,7 +57,9 @@ The first successful run creates the project on PyPI and binds it to this reposi
 ### 4. npm
 
 Create an account (or an `enigmaproxy` organization) at [npmjs.com](https://www.npmjs.com) and enable 2FA.
-Create a **granular access token** with read and write access to packages, and store it as the secret `NPM_TOKEN` in
+Create a **granular access token** with read and write access to packages and **Bypass two-factor authentication
+(2FA)** ticked (without it npm asks the workflow for a one-time code and fails with `EOTP`), and store it as the
+secret `NPM_TOKEN` in
 the `release` environment. npm limits the lifetime of write tokens, so note when it expires. After the first release
 you can switch the package to npm trusted publishing (**package Settings → Trusted publishing**) and delete the token.
 
@@ -69,15 +71,17 @@ you can switch the package to npm trusted publishing (**package Settings → Tru
 3. Tag and push:
 
    ```bash
-   git tag v0.1.1
-   git push origin v0.1.1
+   git tag v0.1.2
+   git push origin v0.1.2
    ```
 
 4. In **Actions → Release**, check the build, then approve the `publish` job.
 5. Check [pypi.org/project/enigmabrowser](https://pypi.org/project/enigmabrowser/),
    [npmjs.com/package/enigmabrowser](https://www.npmjs.com/package/enigmabrowser) and the GitHub release.
 
-A version can be published to PyPI and npm only once. To fix a broken release, publish a new version.
+A version can be published to PyPI and npm only once. If a run stops part-way (for example npm fails after PyPI
+succeeded), fix the cause and use **Re-run failed jobs** on the same run: each publishing step skips what is already
+published. A fix that needs a workflow change ships as a new version.
 
 ## Checking a release locally (no publishing)
 
