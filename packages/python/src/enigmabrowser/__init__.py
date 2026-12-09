@@ -5,7 +5,7 @@ https://enigmaproxy.net/?tracking=enigmabrowser
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .errors import (  # noqa: E402
     BrowserNotInstalledError,

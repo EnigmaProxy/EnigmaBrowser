@@ -69,8 +69,8 @@ you can switch the package to npm trusted publishing (**package Settings → Tru
 3. Tag and push:
 
    ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag v0.1.1
+   git push origin v0.1.1
    ```
 
 4. In **Actions → Release**, check the build, then approve the `publish` job.

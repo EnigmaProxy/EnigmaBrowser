@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from enigmabrowser import __version__
 from enigmabrowser.cli import main
 
 
@@ -15,7 +16,7 @@ def run(capsys, *argv):
 def test_version_json(capsys):
     code, out, _ = run(capsys, "version", "--json")
     data = json.loads(out)
-    assert code == 0 and data["sdk"] == "0.1.0" and data["browser"] is None
+    assert code == 0 and data["sdk"] == __version__ and data["browser"] is None
 
 
 def test_version_reports_executable_override(capsys, monkeypatch, tmp_path):
@@ -128,7 +129,7 @@ def test_rpc_mode(monkeypatch, capsys, memory_keyring):
     monkeypatch.setattr("sys.stdin", io.StringIO("\n".join(json.dumps(r) for r in requests) + "\n"))
     assert main(["rpc"]) == 0
     lines = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    assert lines[0]["id"] == 1 and lines[0]["code"] == 0 and json.loads(lines[0]["stdout"])["sdk"] == "0.1.0"
+    assert lines[0]["id"] == 1 and lines[0]["code"] == 0 and json.loads(lines[0]["stdout"])["sdk"] == __version__
     assert lines[1]["code"] == 0 and "k-123" in memory_keyring.store.values()
     assert lines[2]["code"] == 2 and "not allowed" in lines[2]["stderr"]
     assert lines[3]["id"] == 4 and lines[3]["code"] == 7 and "not found" in lines[3]["stderr"]

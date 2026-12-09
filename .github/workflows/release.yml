@@ -76,7 +76,7 @@ jobs:
           packages-dir: pypi
       - uses: actions/setup-node@v4
         with: { node-version: "22", registry-url: "https://registry.npmjs.org" }
-      - run: npm publish dist/enigmabrowser-*.tgz --provenance --access public
+      - run: npm publish ./dist/enigmabrowser-*.tgz  # ./ so npm reads a file, not a GitHub owner/repo --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: GitHub release

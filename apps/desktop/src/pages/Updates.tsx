@@ -5,6 +5,7 @@ import { dateTime } from "../lib/format";
 import { useCommand } from "../lib/hooks";
 import { run } from "../lib/ipc";
 import type { ActiveBrowser, Installation, SystemBrowser } from "../lib/types";
+import { MANAGER_VERSION } from "../lib/version";
 
 function activeLabel(a: ActiveBrowser | null | undefined): string {
   if (!a) return "not installed";
@@ -149,7 +150,7 @@ export function UpdatesPage() {
           <Card title="Versions">
             {version.error ? <ErrorState error={version.error} /> : !v ? <Loading /> : (
               <dl className="kv">
-                <dt>Manager</dt><dd>0.1.0</dd>
+                <dt>Manager</dt><dd>{MANAGER_VERSION}</dd>
                 <dt>SDK / CLI</dt><dd>{v.sdk}</dd>
                 <dt>Playwright</dt><dd>{v.playwright ?? "not installed"}</dd>
                 <dt>Profiles run in</dt><dd>{activeLabel(v.active_browser)}</dd>
