@@ -34,8 +34,8 @@ resolved by the proxy, so the profile's traffic doesn't reveal your own IP. Chro
 are never turned off.
 
 > [!NOTE]
-> **Early release (0.1.0).** Everything below works and is tested against a real browser, but some things are not
-> shipped yet: there are no installers and no PyPI or npm packages, so you install from this repository. Profiles run
+> **Early release (0.1.1).** Everything below works and is tested against a real browser, but some things are not
+> shipped yet: there are no desktop installers, so the Manager runs from this repository. Profiles run
 > in the official **Chrome for Testing** build or in a Chromium-based browser already on your PC, configured by
 > EnigmaBrowser at launch; a custom-built engine is planned ([`engine/`](engine/)). [PROJECT_STATUS.md](PROJECT_STATUS.md)
 > lists exactly what is verified and what is not.
@@ -121,32 +121,32 @@ git clone https://github.com/EnigmaProxy/EnigmaBrowser.git
 cd EnigmaBrowser
 ```
 
-**CLI and Python SDK**
+**CLI and Python SDK** ([PyPI](https://pypi.org/project/enigmabrowser/))
 
 ```bash
-cd packages/python
+pip install enigmabrowser
+enigmabrowser install   # downloads and verifies the Chrome for Testing runtime
+enigmabrowser doctor    # local leak and isolation checks in a real browser
+```
+
+**Node.js SDK** ([npm](https://www.npmjs.com/package/enigmabrowser))
+
+```bash
+npm install enigmabrowser
+```
+
+**Desktop Manager (Windows)** runs from a checkout of this repository, with the CLI installed into it:
+
+```bash
+git clone https://github.com/EnigmaProxy/EnigmaBrowser.git
+cd EnigmaBrowser/packages/python
 python -m venv .venv
 .venv/Scripts/pip install -e .        # macOS/Linux: .venv/bin/pip install -e .
-.venv/Scripts/enigmabrowser install   # downloads and verifies the Chrome for Testing runtime
-.venv/Scripts/enigmabrowser doctor    # local leak and isolation checks in a real browser
+.venv/Scripts/enigmabrowser install
 ```
 
-Or straight from GitHub, without cloning:
-
-```bash
-pip install "git+https://github.com/EnigmaProxy/EnigmaBrowser.git#subdirectory=packages/python"
-```
-
-**Desktop Manager (Windows)**: after the CLI step above, run [`start.bat`](start.bat) from the repository root. It
-installs the app's dependencies on first run and opens the Manager. On macOS and Linux, and for building an installer,
-see [apps/desktop/README.md](apps/desktop/README.md).
-
-**Node.js SDK**
-
-```bash
-cd packages/javascript && npm ci && npm run build
-cd /path/to/your/project && npm install /path/to/EnigmaBrowser/packages/javascript
-```
+Then run [`start.bat`](start.bat) from the repository root. It installs the app's dependencies on first run and opens
+the Manager. On macOS and Linux, and for building an installer, see [apps/desktop/README.md](apps/desktop/README.md).
 
 More: [installation guide](docs/guides/installation.md) · [troubleshooting](docs/guides/troubleshooting.md)
 

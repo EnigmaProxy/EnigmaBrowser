@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-05 · Version 0.1.0 (unreleased) · Verified on Windows 10 Pro 19045 (x64)
+Last updated: 2026-12-05 · Version 0.1.1 · Verified on Windows 10 Pro 19045 (x64)
 
 This file records what works, how it was verified, what has **not** been verified, and what blocks the rest. Every
 "verified" entry was executed; nothing here is inferred from code review alone.
@@ -175,9 +175,7 @@ discovery), which was then reduced to about 20–40 ms.
 | Desktop installers (MSI/NSIS, DMG, AppImage/deb) and code signing | `npm run tauri build` not run yet; no code-signing certificates | `npm run tauri build` per platform; Authenticode certificate, Apple Developer ID |
 | Docker images built and smoke-tested | Docker not installed | `docker build` both images; `docker run … doctor` with the seccomp profile |
 | Linux and macOS | Only Windows was available | Run the test suites there (CI matrix is configured for all three) |
-| CI and release workflows executed | Repository not pushed; publishing needs authorization | Push to GitHub, then the one-time setup in [docs/releasing.md](docs/releasing.md) |
 | EnigmaBrowser engine build | Blockers below | Install depot_tools and the Windows SDK debugger tools, then run the pipeline (multi-hour build, ~100 GB) |
-| Packages published (PyPI, npm) | Not authorized | Owner decision |
 
 ## Blockers (exact)
 
@@ -237,10 +235,10 @@ discovery), which was then reduced to about 20–40 ms.
 * **Repository:** github.com/EnigmaProxy/EnigmaBrowser, set in `pyproject.toml`, `package.json` and the README.
 * **Release signing key:** generate with `python scripts/release/checksums.py keygen`, store the private key as the
   `EB_RELEASE_SIGNING_KEY` secret, and publish the public key ([docs/releasing.md](docs/releasing.md)).
-* **Publishing:** the name `enigmabrowser` was free on both PyPI and npm on 2026-12-08. Publishing needs the owner's
-  PyPI and npm accounts (setup in [docs/releasing.md](docs/releasing.md)). Release candidates were built and checked
-  locally: `twine check --strict` passed; the wheel installed into an empty Python 3.10 environment and the npm
-  tarball into an empty project (ESM and CommonJS), and both launched a real browser.
+* **Publishing:** the release workflow ran for v0.1.0 on 2026-12-09. It published 0.1.0 to PyPI, but the npm step
+  failed: `npm publish dist/…tgz` reads the path as a GitHub `owner/repo` and tries `git clone`. Version 0.1.1 fixes
+  this with `./dist/…`, checked locally with `npm publish --dry-run`. 0.1.1 is the first version meant for both
+  PyPI and npm.
 
 ## Security requirements checklist
 

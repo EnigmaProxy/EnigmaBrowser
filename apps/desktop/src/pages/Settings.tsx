@@ -6,6 +6,7 @@ import { useCommand } from "../lib/hooks";
 import { isTauri, openExternal, run } from "../lib/ipc";
 import type { ThemeChoice } from "../lib/theme";
 import type { AppConfig } from "../lib/types";
+import { MANAGER_VERSION } from "../lib/version";
 
 export function SettingsPage({ theme, setTheme }: { theme: ThemeChoice; setTheme: (t: ThemeChoice) => void }) {
   const config = useCommand("config.list");
@@ -57,7 +58,7 @@ export function SettingsPage({ theme, setTheme }: { theme: ThemeChoice; setTheme
           </Card>
           <Card title="About">
             <dl className="kv">
-              <dt>Product</dt><dd>EnigmaBrowser Manager 0.1.0</dd>
+              <dt>Product</dt><dd>EnigmaBrowser Manager {MANAGER_VERSION}</dd>
               <dt>Publisher</dt><dd>EnigmaProxy</dd>
               <dt>Mode</dt><dd>{isTauri ? "Desktop app" : "Web development build"}</dd>
               <dt>License</dt><dd>Apache-2.0</dd>

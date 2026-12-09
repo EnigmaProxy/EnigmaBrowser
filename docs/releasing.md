@@ -29,11 +29,15 @@ Repository **Settings → Environments → New environment**, name it `release`,
 python scripts/release/checksums.py keygen
 ```
 
-This prints a private key once, and a public key. Store them in the `release` environment:
+This prints a private key once, and a public key. Store them on GitHub:
 
-* **Secret** `EB_RELEASE_SIGNING_KEY`: the private key. Do not save it anywhere else unencrypted.
-* **Variable** `EB_RELEASE_PUBLIC_KEY`: the public key. Also publish it (for example in the README or on the website)
-  so users can verify downloads.
+* **Repository secret** `EB_RELEASE_SIGNING_KEY` (**Settings → Secrets and variables → Actions → Secrets → New
+  repository secret**): the private key. It must be a repository secret, not an environment secret, because the
+  `build` job signs the checksums and that job does not use the `release` environment. Do not save it anywhere else
+  unencrypted.
+* **Variable** `EB_RELEASE_PUBLIC_KEY` in the `release` environment (**Settings → Environments → release →
+  Environment variables**): the public key. Also publish it (for example in the README or on the website) so users
+  can verify downloads.
 
 ### 3. PyPI (Trusted Publishing, no token)
 
@@ -65,8 +69,8 @@ you can switch the package to npm trusted publishing (**package Settings → Tru
 3. Tag and push:
 
    ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag v0.1.1
+   git push origin v0.1.1
    ```
 
 4. In **Actions → Release**, check the build, then approve the `publish` job.

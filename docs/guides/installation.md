@@ -9,8 +9,8 @@ proxies created by one are visible to the others.
 | Node.js automation | `npm install enigmabrowser` (Node ≥ 18) |
 | A desktop app for profiles and sessions | The Desktop Manager installer (see [Desktop Manager](#desktop-manager)) |
 
-> The packages are not yet published to PyPI or npm. Until the first release, install from a checkout:
-> `pip install ./packages/python` and `npm install ./packages/javascript`.
+> To run unreleased changes, install from a checkout instead: `pip install ./packages/python` and
+> `npm install ./packages/javascript` (after `npm ci && npm run build` in that folder).
 
 ## Browser runtime
 
