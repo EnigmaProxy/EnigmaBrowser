@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-05 · Version 0.1.2 · Verified on Windows 10 Pro 19045 (x64)
+Last updated: 2026-12-09 · Version 0.1.2 (on PyPI and npm) · Verified on Windows 10 Pro 19045 (x64)
 
 This file records what works, how it was verified, what has **not** been verified, and what blocks the rest. Every
 "verified" entry was executed; nothing here is inferred from code review alone.
@@ -18,8 +18,9 @@ This file records what works, how it was verified, what has **not** been verifie
 | CLI sidecar for the desktop app | **Built and checked** (PyInstaller, Windows). |
 | Browser runtime | **Chrome for Testing 158**, configured at launch. **Not** a custom EnigmaBrowser engine. |
 | Engine build pipeline | **Written and unit-tested; no Chromium build performed** (blockers below). |
-| Docker images | **Written, not built**: no Docker on the build machine. |
-| CI / release workflows | **Written and YAML-validated, never executed** (repository not pushed; nothing published). |
+| Docker images | **Written; the CI image build fails** (Python image; cause not found yet). Not built locally: no Docker on the build machine. |
+| CI | **Passing on GitHub Actions** on Windows, Linux and macOS (Python 3.10 and 3.12, Node.js, desktop UI and Rust core). |
+| Packages | **Published 2026-12-09:** `enigmabrowser` 0.1.2 on [PyPI](https://pypi.org/project/enigmabrowser/) and [npm](https://www.npmjs.com/package/enigmabrowser) (with provenance), and a [GitHub release](https://github.com/EnigmaProxy/EnigmaBrowser/releases/tag/v0.1.2) with signed checksums and SBOMs. Fresh installs from both registries were tested. |
 | Docs, examples, benchmarks | Written; every example and the benchmark suite were run. |
 
 ## Test results
@@ -174,7 +175,7 @@ discovery), which was then reduced to about 20–40 ms.
 | --- | --- | --- |
 | Desktop installers (MSI/NSIS, DMG, AppImage/deb) and code signing | `npm run tauri build` not run yet; no code-signing certificates | `npm run tauri build` per platform; Authenticode certificate, Apple Developer ID |
 | Docker images built and smoke-tested | Docker not installed | `docker build` both images; `docker run … doctor` with the seccomp profile |
-| Linux and macOS | Only Windows was available | Run the test suites there (CI matrix is configured for all three) |
+| Linux and macOS by hand | Automated suites pass there in CI; the Desktop Manager was only run on Windows | Run the Manager and a real-proxy flow on each |
 | EnigmaBrowser engine build | Blockers below | Install depot_tools and the Windows SDK debugger tools, then run the pipeline (multi-hour build, ~100 GB) |
 
 ## Blockers (exact)
@@ -235,7 +236,9 @@ discovery), which was then reduced to about 20–40 ms.
 * **Repository:** github.com/EnigmaProxy/EnigmaBrowser, set in `pyproject.toml`, `package.json` and the README.
 * **Release signing key:** generate with `python scripts/release/checksums.py keygen`, store the private key as the
   `EB_RELEASE_SIGNING_KEY` secret, and publish the public key ([docs/releasing.md](docs/releasing.md)).
-* **Publishing:** the release workflow ran for v0.1.0 on 2026-12-09. It published 0.1.0 to PyPI, but the npm step
+* **Publishing:** 0.1.2 is published to PyPI, npm and GitHub Releases (2026-12-09). The PyPI files match the
+  release's signed checksums, and fresh installs from both registries were tested (Python 3.10, Node.js ESM and
+  CommonJS, both CLIs). How it got there: the release workflow ran for v0.1.0 on 2026-12-09. It published 0.1.0 to PyPI, but the npm step
   failed: `npm publish dist/…tgz` reads the path as a GitHub `owner/repo` and tries `git clone`. Version 0.1.1 fixes
   this with `./dist/…`, checked locally with `npm publish --dry-run`. The v0.1.1 run published 0.1.1 to PyPI; npm
   then refused the token with `EOTP` (the token did not bypass 2FA). 0.1.2 makes every publishing step skip what is
@@ -259,8 +262,8 @@ discovery), which was then reduced to about 20–40 ms.
 ## Next steps
 
 1. Build the desktop installers (`npm run tauri build`).
-2. Push to a repository and let CI run on Windows, Linux and macOS. Fix what the other platforms reveal.
-3. Build and smoke-test the Docker images.
+2. Fix the Docker image build in CI, then smoke-test both images.
+3. Optionally switch npm publishing to trusted publishing and delete the `NPM_TOKEN` secret.
 4. Install depot_tools and run the engine pipeline for one platform.
 5. Consider overriding the inherited automation-library defaults that reduce privacy (HTTPS upgrades, storage
    partitioning).

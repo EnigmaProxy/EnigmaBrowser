@@ -10,6 +10,8 @@
 </p>
 
 <p align="center">
+  <a href="https://pypi.org/project/enigmabrowser/"><img src="https://img.shields.io/pypi/v/enigmabrowser?label=PyPI&color=3776ab" alt="PyPI version"></a>
+  <a href="https://www.npmjs.com/package/enigmabrowser"><img src="https://img.shields.io/npm/v/enigmabrowser?label=npm&color=cb3837" alt="npm version"></a>
   <a href="https://github.com/EnigmaProxy/EnigmaBrowser/actions/workflows/ci.yml"><img src="https://github.com/EnigmaProxy/EnigmaBrowser/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-71d543" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-3776ab" alt="Python 3.10+">
@@ -33,8 +35,15 @@ app, from Python or Node.js, or from the command line. With a proxy attached, We
 resolved by the proxy, so the profile's traffic doesn't reveal your own IP. Chromium's sandbox and certificate checks
 are never turned off.
 
+**Now on [PyPI](https://pypi.org/project/enigmabrowser/) and [npm](https://www.npmjs.com/package/enigmabrowser):**
+
+```bash
+pip install enigmabrowser     # Python SDK and the enigmabrowser CLI
+npm install enigmabrowser     # Node.js SDK
+```
+
 > [!NOTE]
-> **Early release (0.1.2).** Everything below works and is tested against a real browser, but some things are not
+> **Early release.** Everything below works and is tested against a real browser, but some things are not
 > shipped yet: there are no desktop installers, so the Manager runs from this repository. Profiles run
 > in the official **Chrome for Testing** build or in a Chromium-based browser already on your PC, configured by
 > EnigmaBrowser at launch; a custom-built engine is planned ([`engine/`](engine/)). [PROJECT_STATUS.md](PROJECT_STATUS.md)
@@ -114,12 +123,8 @@ cannot run says so. Nothing is simulated.
 
 ## Install
 
-You need **Python 3.10+**. The desktop app also needs **Node.js 18.17+** and **Rust**.
-
-```bash
-git clone https://github.com/EnigmaProxy/EnigmaBrowser.git
-cd EnigmaBrowser
-```
+The Python SDK and CLI need **Python 3.10+**, the Node.js SDK **Node.js 18.17+**. Every release is also on
+[GitHub Releases](https://github.com/EnigmaProxy/EnigmaBrowser/releases) with signed SHA-256 checksums and SBOMs.
 
 **CLI and Python SDK** ([PyPI](https://pypi.org/project/enigmabrowser/))
 
@@ -135,7 +140,8 @@ enigmabrowser doctor    # local leak and isolation checks in a real browser
 npm install enigmabrowser
 ```
 
-**Desktop Manager (Windows)** runs from a checkout of this repository, with the CLI installed into it:
+**Desktop Manager (Windows)** has no installer yet. It runs from a checkout of this repository (it also needs
+**Node.js 18.17+** and **Rust**), with the CLI installed into it:
 
 ```bash
 git clone https://github.com/EnigmaProxy/EnigmaBrowser.git

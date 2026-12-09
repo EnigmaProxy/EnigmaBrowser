@@ -7,7 +7,11 @@ proxies created by one are visible to the others.
 | --- | --- |
 | Python automation, the `enigmabrowser` CLI | `pip install enigmabrowser` (Python ≥ 3.10) |
 | Node.js automation | `npm install enigmabrowser` (Node ≥ 18) |
-| A desktop app for profiles and sessions | The Desktop Manager installer (see [Desktop Manager](#desktop-manager)) |
+| A desktop app for profiles and sessions | The Desktop Manager, from this repository for now (see [Desktop Manager](#desktop-manager)) |
+
+Both packages are on [PyPI](https://pypi.org/project/enigmabrowser/) and [npm](https://www.npmjs.com/package/enigmabrowser).
+Each release is also on [GitHub Releases](https://github.com/EnigmaProxy/EnigmaBrowser/releases) with signed SHA-256
+checksums (`SHA256SUMS`, `SHA256SUMS.sig`) and CycloneDX SBOMs.
 
 > To run unreleased changes, install from a checkout instead: `pip install ./packages/python` and
 > `npm install ./packages/javascript` (after `npm ci && npm run build` in that folder).
