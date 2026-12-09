@@ -1,6 +1,6 @@
 {
   "name": "enigmabrowser",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "EnigmaBrowser by EnigmaProxy: privacy-focused Chromium automation SDK for Node.js (Playwright and Puppeteer)",
   "license": "Apache-2.0",
   "author": "EnigmaProxy",

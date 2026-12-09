@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-05 · Version 0.1.1 · Verified on Windows 10 Pro 19045 (x64)
+Last updated: 2026-12-05 · Version 0.1.2 · Verified on Windows 10 Pro 19045 (x64)
 
 This file records what works, how it was verified, what has **not** been verified, and what blocks the rest. Every
 "verified" entry was executed; nothing here is inferred from code review alone.
@@ -237,8 +237,9 @@ discovery), which was then reduced to about 20–40 ms.
   `EB_RELEASE_SIGNING_KEY` secret, and publish the public key ([docs/releasing.md](docs/releasing.md)).
 * **Publishing:** the release workflow ran for v0.1.0 on 2026-12-09. It published 0.1.0 to PyPI, but the npm step
   failed: `npm publish dist/…tgz` reads the path as a GitHub `owner/repo` and tries `git clone`. Version 0.1.1 fixes
-  this with `./dist/…`, checked locally with `npm publish --dry-run`. 0.1.1 is the first version meant for both
-  PyPI and npm.
+  this with `./dist/…`, checked locally with `npm publish --dry-run`. The v0.1.1 run published 0.1.1 to PyPI; npm
+  then refused the token with `EOTP` (the token did not bypass 2FA). 0.1.2 makes every publishing step skip what is
+  already published, so a run that stops part-way can be finished with **Re-run failed jobs**.
 
 ## Security requirements checklist
 

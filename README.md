@@ -34,7 +34,7 @@ resolved by the proxy, so the profile's traffic doesn't reveal your own IP. Chro
 are never turned off.
 
 > [!NOTE]
-> **Early release (0.1.1).** Everything below works and is tested against a real browser, but some things are not
+> **Early release (0.1.2).** Everything below works and is tested against a real browser, but some things are not
 > shipped yet: there are no desktop installers, so the Manager runs from this repository. Profiles run
 > in the official **Chrome for Testing** build or in a Chromium-based browser already on your PC, configured by
 > EnigmaBrowser at launch; a custom-built engine is planned ([`engine/`](engine/)). [PROJECT_STATUS.md](PROJECT_STATUS.md)

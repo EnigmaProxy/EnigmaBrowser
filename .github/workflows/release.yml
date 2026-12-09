@@ -71,15 +71,31 @@ jobs:
           pip install cryptography
           python scripts/release/checksums.py verify dist --public-key "${{ vars.EB_RELEASE_PUBLIC_KEY }}"
           mkdir pypi && cp dist/*.whl dist/*.tar.gz pypi/
+      # Every publishing step skips what is already published, so "Re-run failed jobs" can finish a
+      # release that stopped part-way (it reuses this run's signed build).
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: pypi
+          skip-existing: true
       - uses: actions/setup-node@v4
         with: { node-version: "22", registry-url: "https://registry.npmjs.org" }
-      - run: npm publish ./dist/enigmabrowser-*.tgz  # ./ so npm reads a file, not a GitHub owner/repo --provenance --access public
+      - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          version=$(node -p "require('./packages/javascript/package.json').version")
+          if [ "$(npm view "enigmabrowser@$version" version 2>/dev/null)" = "$version" ]; then
+            echo "enigmabrowser@$version is already on npm"
+          else
+            # The leading ./ makes npm read a file; without it, dist/x.tgz is taken as a GitHub owner/repo.
+            npm publish ./dist/enigmabrowser-*.tgz --provenance --access public
+          fi
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "EnigmaBrowser $GITHUB_REF_NAME" --generate-notes
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists"
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "EnigmaBrowser $GITHUB_REF_NAME" --generate-notes
+          fi
